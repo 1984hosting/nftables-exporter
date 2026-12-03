@@ -114,3 +114,41 @@ func TestMineAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestMergeJSON(t *testing.T) {
+	outputs := []string{
+		`{"nftables": [
+			{"metainfo": {"version": "1.0"}},
+			{"table": {"family": "bridge", "name": "firewall"}},
+			{"counter": {"family": "bridge", "table": "firewall", "name": "br_allowed", "packets": 1, "bytes": 2}}
+		]}`,
+		`{"nftables": [
+			{"metainfo": {"version": "1.0"}},
+			{"table": {"family": "inet", "name": "firewall"}},
+			{"counter": {"family": "inet", "table": "firewall", "name": "in_allowed", "packets": 3, "bytes": 4}}
+		]}`,
+	}
+
+	merged, err := mergeJSON(outputs)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var got []string
+	for _, counter := range merged.Get("#.counter").Array() {
+		got = append(got, counter.Get("family").String()+"/"+counter.Get("name").String())
+	}
+	want := []string{"bridge/br_allowed", "inet/in_allowed"}
+	if diff := cmp.Diff(want, got); diff != "" {
+		t.Errorf("merged counters mismatch (-want +got):\n%s", diff)
+	}
+	if n := len(merged.Get("#.table").Array()); n != 2 {
+		t.Errorf("got %d tables, want 2", n)
+	}
+}
+
+func TestMergeJSONInvalid(t *testing.T) {
+	if _, err := mergeJSON([]string{`{"nftables": [`}); err == nil {
+		t.Error("expected an error for invalid json")
+	}
+}

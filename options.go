@@ -17,11 +17,18 @@ type options struct {
 
 // nftOptions is a inner representation of a options
 type nftOptions struct {
-	BindTo      string `yaml:"bind_to"`
-	URLPath     string `yaml:"url_path"`
-	FakeNftJSON string `yaml:"fake_nft_json"`
-	NFTLocation string `yaml:"nft_location"`
-	LogLevel    string `yaml:"log_level"`
+	BindTo      string     `yaml:"bind_to"`
+	URLPath     string     `yaml:"url_path"`
+	FakeNftJSON string     `yaml:"fake_nft_json"`
+	NFTLocation string     `yaml:"nft_location"`
+	LogLevel    string     `yaml:"log_level"`
+	Tables      []nftTable `yaml:"tables"`
+}
+
+// nftTable is a table to read instead of the whole ruleset
+type nftTable struct {
+	Family string `yaml:"family"`
+	Name   string `yaml:"name"`
 }
 
 // Parse options from yaml config file

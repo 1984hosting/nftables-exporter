@@ -24,12 +24,17 @@ nftables_exporter:
   nft_location: /sbin/nft
   fake_nft_json: /path/to/nft.json
   log_level: warn
+  tables:
+    - family: inet
+      name: filter
 ```
 
 `fake_nft_json` used for debugging. I create this file with the command `nft -j list ruleset > /path/to/nft.json`. For normal exporter usage, this option is not needed.
 
 `log_level` can be one of the following: `debug`, `info`, `warn`, `error`.
 Default: `warn`.
+
+`tables` limits the exporter to the listed tables, each read with `nft -j -t list table FAMILY NAME`. Without it the whole ruleset is read with `nft -j -t list ruleset`. Use it to skip large tables you don't need metrics for, such as the per-VM chains libvirt creates. A listed table that doesn't exist fails the scrape (`nftables_up 0`).
 
 ### Set element count example
 
